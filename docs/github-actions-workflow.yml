@@ -1,0 +1,30 @@
+# Ready-to-use GitHub Actions workflow for IronExit.
+# Copy this file to `.github/workflows/ironexit.yml` in your repository.
+
+name: IronExit Airlock
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  airlock-scan:
+    name: Exit Airlock Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run IronExit Airlock (SARIF)
+        uses: PatelDeepB/ironexit@main
+        with:
+          base-ref: origin/${{ github.base_ref }}
+          target-ref: HEAD
+          format: sarif
+          fail-on: block
