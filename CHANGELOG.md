@@ -5,6 +5,9 @@ Format follows Keep a Changelog and Conventional Commits.
 
 ## [0.2.0] - 2026-12-26
 
+### Fixed
+- **PR #10 (`fix/action-marketplace-description`):** Shortened `action.yml` description to 117 characters to satisfy GitHub Marketplace's 125-character limit.
+
 ### Added
 - **PR #9 (`feat/release-v0-2-and-npm-prep`):** Wired `ironexit run`, `ironexit proxy`, and `ironexit doctor` into the CLI and programmatic exports, bumped package version to `0.2.0`, added CLI integration tests for `doctor` and `run`, and updated README documentation for v0.2 workflows.
 - **PR #8 (`feat/cost-and-budget-proxy`):** Zero-dependency loopback API budget proxy (`127.0.0.1`) with Anthropic/OpenAI token spend tracking, hard `maxUsd`/`maxRequests` HTTP 429 kill switches, SHA-256 duplicate-request loop breaker (no prompt storage), silent `HTTP 200` fallback/refusal/schema-failure anomaly detector, and local mock-upstream integration tests.
