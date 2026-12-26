@@ -6,5 +6,6 @@ Format follows Keep a Changelog and Conventional Commits.
 ## [0.1.0] - 2026-12-26
 
 ### Added
+- **PR #3 (`feat/trust-handoff-and-secret-rules`):** Trust-handoff rules (`TH-001`..`TH-008`), redacted secret detection (`SEC-001`..`SEC-004` with Shannon entropy heuristic), dependency/lockfile/scope/permission-widening rules (`DEP-001`..`DEP-004`, `SCP-001`..`SCP-004`), canonical rule catalog, and attack/benign unit tests.
 - **PR #2 (`feat/git-and-workspace-scanner`):** Cross-platform path/glob utilities (`isPathEscapingRoot`, safe regex glob conversion), shell-free `git` command runner (`execFileSync`), unified diff parser, `.git/hooks` + `.git/config` internal scanner, git ref/working-tree `ChangeSet` collector, and non-git workspace hash snapshotter with unit tests.
 - **PR #1 (`feat/project-foundation`):** Repository configuration (`tsconfig.json`, `action.yml`, `.gitignore`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`), core constants, strict TypeScript domain types, typed error hierarchy (`AirlockError`, `ConfigValidationError`, `GitExecutionError`, `WorkspaceSnapshotError`, `ReplayExecutionError`), and validated `.ironexit.json` policy loader with unit tests.
