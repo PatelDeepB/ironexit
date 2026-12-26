@@ -1,0 +1,53 @@
+{
+  "name": "ironexit",
+  "version": "0.1.0",
+  "description": "Zero-LLM deterministic exit airlock for AI coding agents: catches trust handoffs, leaked secrets, risky dependencies, and reward-hacking test edits.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "PatelDeepB",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PatelDeepB/ironexit.git"
+  },
+  "homepage": "https://github.com/PatelDeepB/ironexit#readme",
+  "bugs": {
+    "url": "https://github.com/PatelDeepB/ironexit/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "security",
+    "sandbox",
+    "trust-handoff",
+    "claude-code",
+    "codex",
+    "devsecops",
+    "cli",
+    "reward-hacking",
+    "secrets"
+  ],
+  "bin": {
+    "ironexit": "dist/cli/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && npm run build:test && node --test \"dist-test/tests/**/*.test.js\"",
+    "clean": "node -e \"const fs = require('node:fs'); fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-test', { recursive: true, force: true });\""
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}

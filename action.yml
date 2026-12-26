@@ -1,0 +1,84 @@
+name: "IronExit Airlock"
+description: "Zero-LLM deterministic exit airlock for AI coding agents. Detects trust handoffs, leaked secrets, risky dependencies, and reward-hacking test edits."
+author: "PatelDeepB"
+branding:
+  icon: "shield"
+  color: "gray-dark"
+
+inputs:
+  base-ref:
+    description: "Git base ref to compare against (for example origin/main)."
+    required: false
+    default: "origin/main"
+  target-ref:
+    description: "Git target ref to inspect (for example HEAD)."
+    required: false
+    default: "HEAD"
+  format:
+    description: "Output format: terminal, json, or sarif."
+    required: false
+    default: "terminal"
+  fail-on:
+    description: "Minimum severity that causes a non-zero exit code: block or warn."
+    required: false
+    default: "block"
+  config-path:
+    description: "Optional path to an .ironexit.json policy file."
+    required: false
+    default: ""
+  working-directory:
+    description: "Repository directory to scan."
+    required: false
+    default: "."
+
+outputs:
+  verdict:
+    description: "Airlock verdict: PASS, WARN, or BLOCK."
+    value: ${{ steps.run-airlock.outputs.verdict }}
+  findings-count:
+    description: "Total number of findings emitted."
+    value: ${{ steps.run-airlock.outputs.findings-count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Build IronExit
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci --ignore-scripts
+        npm run build
+
+    - name: Run IronExit Airlock
+      id: run-airlock
+      shell: bash
+      run: |
+        CONFIG_ARGS=()
+        if [ -n "${{ inputs.config-path }}" ]; then
+          CONFIG_ARGS=(--config "${{ inputs.config-path }}")
+        fi
+        OUTPUT_FILE="$(mktemp)"
+        node "${{ github.action_path }}/dist/cli/index.js" scan \
+          --repo "${{ inputs.working-directory }}" \
+          --base "${{ inputs.base-ref }}" \
+          --head "${{ inputs.target-ref }}" \
+          --format "${{ inputs.format }}" \
+          --fail-on "${{ inputs.fail-on }}" \
+          "${CONFIG_ARGS[@]}" | tee "$OUTPUT_FILE"
+        EXIT_CODE="${PIPESTATUS[0]}"
+        if [ "${{ inputs.format }}" = "json" ]; then
+          VERDICT="$(node -e "const r = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(r.verdict);" "$OUTPUT_FILE")"
+          COUNT="$(node -e "const r = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(r.findings.length);" "$OUTPUT_FILE")"
+          echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+          echo "findings-count=$COUNT" >> "$GITHUB_OUTPUT"
+        else
+          echo "verdict=$([ "$EXIT_CODE" -eq 0 ] && echo PASS || echo BLOCK)" >> "$GITHUB_OUTPUT"
+          echo "findings-count=see-log" >> "$GITHUB_OUTPUT"
+        fi
+        rm -f "$OUTPUT_FILE"
+        exit "$EXIT_CODE"
