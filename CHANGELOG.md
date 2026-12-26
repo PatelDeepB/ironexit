@@ -6,6 +6,7 @@ Format follows Keep a Changelog and Conventional Commits.
 ## [0.1.0] - 2026-12-26
 
 ### Added
+- **PR #6 (`docs/demo-gif-and-readme`):** Real CLI-recorded terminal demo GIF (`assets/demo.gif`), ready-to-copy GitHub Actions workflow template (`docs/github-actions-workflow.yml`), and comprehensive user-friendly `README.md` with quickstart, architecture diagram, rules table, comparison, and troubleshooting guide.
 - **PR #5 (`feat/cli-formatters-and-init`):** Scan orchestrator (`runAirlockScan`), policy override engine, terminal/JSON/SARIF 2.1.0 formatters, strict CLI parser and handlers (`scan`, `snapshot`, `verify`, `replay`, `init`, `rules`), public library exports (`src/index.ts`), and end-to-end CLI integration tests.
 - **PR #4 (`feat/anti-reward-hacking-and-replay`):** Anti-reward-hacking rules (`RH-001`..`RH-005` catching deleted tests, `.skip`/`.only`, dropped assertions, weakened matchers, and broad exception swallowing) plus isolated cross-commit baseline test replay with scrubbed environment variables and integration tests.
 - **PR #3 (`feat/trust-handoff-and-secret-rules`):** Trust-handoff rules (`TH-001`..`TH-008`), redacted secret detection (`SEC-001`..`SEC-004` with Shannon entropy heuristic), dependency/lockfile/scope/permission-widening rules (`DEP-001`..`DEP-004`, `SCP-001`..`SCP-004`), canonical rule catalog, and attack/benign unit tests.
