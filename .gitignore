@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-test/
+coverage/
+.ironexit-snapshot.json
+*.log
+.DS_Store
+Thumbs.db
+tmp-demo/
