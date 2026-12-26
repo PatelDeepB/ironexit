@@ -3,6 +3,11 @@
 All notable changes to `ironexit` are tracked in this file.
 Format follows Keep a Changelog and Conventional Commits.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+- **PR #7 (`feat/runtime-sandbox-wrapper`):** OS-aware sandbox backend selector (`bubblewrap` on Linux, `sandbox-exec` Seatbelt on macOS, honest `scrubbed-env` fallback on Windows), pure repeated-line loop detector, disk-growth and timeout circuit breakers, `--allow-env` opt-in scrubbing, and automatic post-run Exit Airlock scan with unit and integration tests.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
