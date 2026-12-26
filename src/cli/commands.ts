@@ -33,6 +33,7 @@ import {
   saveSnapshot,
 } from "../scanners/snapshotScanner.js";
 import type { ParsedCommand } from "./parseArgs.js";
+import { executeRuntimeCommand } from "./runtimeCommands.js";
 
 /** Result returned by every CLI command handler. */
 export interface CommandResult {
@@ -51,6 +52,9 @@ const HELP_TEXT = [
   "  ironexit replay [options] -- <cmd...>  Run unmodified base tests against head code",
   "  ironexit init [--repo .] [--force]     Create a default .ironexit.json policy file",
   "  ironexit rules [--format json]         List all registered IronExit rules",
+  "  ironexit run [options] -- <cmd...>     Run an agent under circuit breakers + post-run scan",
+  "  ironexit proxy [options]               Start local loopback API budget & anomaly proxy",
+  "  ironexit doctor [--repo .]             Check Node, Git, OS sandbox backends, and config",
   "",
   "Common options:",
   "  --repo <path>          Repository or workspace path (default: .)",
@@ -61,11 +65,15 @@ const HELP_TEXT = [
   "  --config <path>        Path to .ironexit.json",
   "  --no-color             Disable ANSI color output",
   "  --out / --snapshot     Snapshot file path (default: .ironexit-snapshot.json)",
-  "  --timeout <ms>         Replay timeout in milliseconds (default: 120000)",
+  "  --timeout <ms>         Replay or run timeout in milliseconds",
+  "  --allow-env <A,B>      Env vars to keep inside `run` (all secret-like vars scrubbed by default)",
+  "  --max-growth-mb <n>    Workspace disk-growth kill switch for `run` (default: 250)",
+  "  --max-usd <n>          Hard USD cap for `proxy` (default: 10)",
+  "  --upstream <url>       Target API URL for `proxy` (default: https://api.anthropic.com)",
 ].join("\n");
 
 /** Dispatches a validated CLI command and returns output without exiting the process. */
-export function executeCommand(command: ParsedCommand): CommandResult {
+export async function executeCommand(command: ParsedCommand): Promise<CommandResult> {
   switch (command.kind) {
     case "help":
       return { exitCode: EXIT_CODE_PASS, stdout: HELP_TEXT, stderr: "" };
@@ -83,6 +91,10 @@ export function executeCommand(command: ParsedCommand): CommandResult {
       return handleScan(command);
     case "replay":
       return handleReplay(command);
+    case "run":
+    case "proxy":
+    case "doctor":
+      return executeRuntimeCommand(command);
   }
 }
 

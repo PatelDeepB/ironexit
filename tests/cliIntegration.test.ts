@@ -132,4 +132,37 @@ describe("ironexit CLI integration", () => {
     assert.equal(result.exitCode, 0);
     assert.equal(parsed.rules.length >= 20, true);
   });
+
+  it("should report diagnostics cleanly via ironexit doctor", () => {
+    const result = runCli(["doctor", "--format", "json"]);
+    const parsed = JSON.parse(result.stdout) as { version: string; isNodeSupported: boolean };
+
+    assert.equal(result.exitCode, 0);
+    assert.equal(parsed.version, "0.2.0");
+    assert.equal(parsed.isNodeSupported, true);
+  });
+
+  it("should execute wrapped commands and scan changes via ironexit run", () => {
+    withTempDir((directory) => {
+      const result = runCli([
+        "run",
+        "--repo",
+        directory,
+        "--format",
+        "json",
+        "--",
+        process.execPath,
+        "-e",
+        "require('node:fs').writeFileSync('ok.txt', 'clean');",
+      ]);
+      const parsed = JSON.parse(result.stdout) as {
+        abortReason: string;
+        scanReport: { verdict: string };
+      };
+
+      assert.equal(result.exitCode, 0);
+      assert.equal(parsed.abortReason, "none");
+      assert.equal(parsed.scanReport.verdict, "PASS");
+    });
+  });
 });
