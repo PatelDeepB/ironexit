@@ -1,5 +1,5 @@
 name: "IronExit Airlock"
-description: "Zero-LLM deterministic exit airlock for AI coding agents. Detects trust handoffs, leaked secrets, risky dependencies, and reward-hacking test edits."
+description: "Deterministic exit airlock for AI coding agents: catches trust handoffs, leaked secrets, risky deps, and test cheats."
 author: "PatelDeepB"
 branding:
   icon: "shield"
