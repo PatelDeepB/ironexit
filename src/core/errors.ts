@@ -7,6 +7,8 @@ export type AirlockErrorCode =
   | "GIT_FAILED"
   | "WORKSPACE_SNAPSHOT_FAILED"
   | "REPLAY_FAILED"
+  | "RUNTIME_FAILED"
+  | "PROXY_FAILED"
   | "INVALID_ARGUMENT";
 
 /** Base class for all expected IronExit operational errors. */
@@ -84,6 +86,30 @@ export class InvalidArgumentError extends AirlockError {
       code: "INVALID_ARGUMENT",
       message,
       ...(context !== undefined ? { context } : {}),
+    });
+  }
+}
+
+/** Raised when starting or monitoring a wrapped runtime agent command fails. */
+export class RuntimeExecutionError extends AirlockError {
+  constructor(message: string, context?: Readonly<Record<string, unknown>>, cause?: unknown) {
+    super({
+      code: "RUNTIME_FAILED",
+      message,
+      ...(context !== undefined ? { context } : {}),
+      ...(cause !== undefined ? { cause } : {}),
+    });
+  }
+}
+
+/** Raised when the local API budget proxy cannot bind or validate configuration. */
+export class ProxyExecutionError extends AirlockError {
+  constructor(message: string, context?: Readonly<Record<string, unknown>>, cause?: unknown) {
+    super({
+      code: "PROXY_FAILED",
+      message,
+      ...(context !== undefined ? { context } : {}),
+      ...(cause !== undefined ? { cause } : {}),
     });
   }
 }

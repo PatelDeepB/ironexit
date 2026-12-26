@@ -111,3 +111,27 @@ export interface BaselineReplayResult {
   readonly durationMs: number;
   readonly outputTail: string;
 }
+
+export type SandboxBackendKind = "bubblewrap" | "seatbelt" | "scrubbed-env";
+export type RuntimeAbortReason = "none" | "timeout" | "disk-limit" | "loop-detected";
+
+/** Outcome of running a command inside `ironexit run` with circuit breakers and exit scan. */
+export interface RuntimeRunResult {
+  readonly backend: SandboxBackendKind;
+  readonly isolationNote: string;
+  readonly commandExitCode: number;
+  readonly abortReason: RuntimeAbortReason;
+  readonly durationMs: number;
+  readonly workspaceGrowthBytes: number;
+  readonly scanReport: ScanReport;
+}
+
+/** Live counters returned by the local API budget proxy. */
+export interface ProxyUsageSnapshot {
+  readonly requests: number;
+  readonly blockedRequests: number;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly estimatedUsd: number;
+  readonly anomalyWarnings: number;
+}
