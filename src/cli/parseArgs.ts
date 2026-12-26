@@ -5,9 +5,11 @@
 import { DEFAULT_REPLAY_TIMEOUT_MS, DEFAULT_SNAPSHOT_FILENAME } from "../core/constants.js";
 import { InvalidArgumentError } from "../core/errors.js";
 import type { FailThreshold, OutputFormat } from "../core/types.js";
+import { buildRuntimeCommand, type RuntimeParsedCommand } from "./runtimeArgs.js";
 
 /** Parsed command payload emitted by `parseCliArgs`. */
 export type ParsedCommand =
+  | RuntimeParsedCommand
   | { readonly kind: "help" }
   | { readonly kind: "version" }
   | {
@@ -85,7 +87,7 @@ interface ParsedFlags {
   readonly booleans: ReadonlySet<string>;
 }
 
-const BOOLEAN_FLAGS = new Set<string>(["no-color", "force", "help", "h"]);
+const BOOLEAN_FLAGS = new Set<string>(["no-color", "no-network", "force", "help", "h"]);
 
 function readFlags(tokens: readonly string[]): ParsedFlags {
   const values: Record<string, string> = {};
@@ -182,6 +184,17 @@ function buildCommand(
       const format = readOutputFormat(flags.values["format"]);
       return { kind: "rules", format: format === "json" ? "json" : "terminal", isColorDisabled };
     }
+    case "run":
+    case "proxy":
+    case "doctor":
+      return buildRuntimeCommand({
+        command,
+        values: flags.values,
+        booleans: flags.booleans,
+        trailingArgs,
+        format: readOutputFormat(flags.values["format"]),
+        isColorDisabled,
+      });
     default:
       throw new InvalidArgumentError(`Unknown command "${command}". Run "ironexit --help" for usage.`);
   }

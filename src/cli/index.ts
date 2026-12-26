@@ -8,10 +8,10 @@ import { AirlockError } from "../core/errors.js";
 import { executeCommand } from "./commands.js";
 import { parseCliArgs } from "./parseArgs.js";
 
-function main(): void {
+async function main(): Promise<void> {
   try {
     const command = parseCliArgs(process.argv.slice(2));
-    const result = executeCommand(command);
+    const result = await executeCommand(command);
     if (result.stdout.length > 0) {
       process.stdout.write(`${result.stdout}\n`);
     }
@@ -31,4 +31,4 @@ function main(): void {
   }
 }
 
-main();
+void main();

@@ -3,7 +3,7 @@
  */
 
 export const TOOL_NAME = "ironexit";
-export const TOOL_VERSION = "0.1.0";
+export const TOOL_VERSION = "0.2.0";
 export const DEFAULT_CONFIG_FILENAME = ".ironexit.json";
 export const DEFAULT_SNAPSHOT_FILENAME = ".ironexit-snapshot.json";
 

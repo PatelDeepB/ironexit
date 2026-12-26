@@ -97,7 +97,41 @@ ironexit snapshot --repo .
 ironexit verify --repo .
 ```
 
-### 2. Cross-Commit Baseline Test Replay (Anti-Reward-Hacking)
+### 2. Run Any Agent Inside the Airlock (`ironexit run`, v0.2)
+
+Wrap any coding agent with automatic secret env scrubbing, OS sandbox detection (`bubblewrap` on Linux, Seatbelt on macOS, honest `scrubbed-env` fallback on Windows), wall-clock timeout, scratch disk-growth limit, repeated-output loop detection, and an automatic post-run Exit Airlock scan:
+
+```bash
+ironexit run --allow-env ANTHROPIC_API_KEY --max-growth-mb 250 --timeout 300000 -- claude
+```
+
+Pass `--no-network` on Linux (`bubblewrap`) or macOS (`Seatbelt`) to block outbound network access completely.
+
+### 3. Local Loopback API Budget & Anomaly Proxy (`ironexit proxy`, v0.2)
+
+Prevent runaway 24-hour API bills and detect silent `HTTP 200` routing fallbacks, refusals, or `schema_enforcement_failed` responses without storing prompts or keys:
+
+```bash
+ironexit proxy \
+  --upstream https://api.anthropic.com \
+  --port 8787 \
+  --max-usd 5 \
+  --max-requests 100 \
+  --input-rate 4 \
+  --output-rate 20
+```
+
+Then point your agent's base URL at `http://127.0.0.1:8787`. Once `--max-usd`, `--max-requests`, or the SHA-256 duplicate-request loop breaker trips, IronExit returns `HTTP 429` **before** forwarding the request upstream.
+
+### 4. Check Your Environment (`ironexit doctor`, v0.2)
+
+```bash
+ironexit doctor
+```
+
+Verifies Node.js version, Git availability, OS sandbox backends (`bubblewrap` / `sandbox-exec`), and `.ironexit.json` validity.
+
+### 5. Cross-Commit Baseline Test Replay (Anti-Reward-Hacking)
 
 Did an agent break production logic and rewrite your tests so CI still passed?
 `ironexit replay` checks out `HEAD` into a clean temporary directory, **restores unmodified test files from your base branch**, strips secret-like environment variables (`*TOKEN*`, `*KEY*`, `*SECRET*`, `*PASSWORD*`), and re-runs your test command:
@@ -106,7 +140,7 @@ Did an agent break production logic and rewrite your tests so CI still passed?
 ironexit replay --base main --head HEAD -- npm test
 ```
 
-### 3. Policy Configuration (`.ironexit.json`)
+### 6. Policy Configuration (`.ironexit.json`)
 
 Generate a starter policy file:
 
@@ -131,7 +165,7 @@ Example `.ironexit.json`:
 }
 ```
 
-### 4. GitHub Actions Integration
+### 7. GitHub Actions Integration
 
 This repository ships a ready-to-use composite action (`action.yml`). Copy [docs/github-actions-workflow.yml](./docs/github-actions-workflow.yml) to `.github/workflows/ironexit.yml` in your repository:
 
@@ -224,6 +258,8 @@ npm run typecheck
 npm test
 ```
 
+- `ironexit --version` should print `0.2.0`.
+- Run `ironexit doctor` first if anything looks off.
 - **`node: command not found` or version error:** Install Node.js `>= 22.0.0` (LTS recommended).
 - **`ironexit: command not found` after cloning:** Run `npm run build && npm link`, or invoke `node dist/cli/index.js` directly.
 - **`ironexit scan` says not a git repository:** Use `ironexit snapshot` before running your agent and `ironexit verify` afterward.
